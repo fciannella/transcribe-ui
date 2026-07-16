@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nemotron Transcribe (preview)</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="side">
+        <div class="brand">
+          <div class="mark">NV</div>
+          <div>
+            <h1>Nemotron Transcribe (preview)</h1>
+            <p id="modelName">n3nt-step-12800</p>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>System</span>
+          <textarea id="systemInput" rows="5" spellcheck="false"></textarea>
+        </label>
+
+        <div class="controls">
+          <label class="field compact">
+            <span>Max tokens</span>
+            <input id="maxTokens" type="number" min="1" max="16384" value="16384" />
+          </label>
+          <label class="field compact">
+            <span>Temperature</span>
+            <input id="temperature" type="number" min="0" max="2" step="0.1" value="0" />
+          </label>
+        </div>
+
+        <div class="prompt-presets" aria-label="Prompt presets">
+          <div class="section-label">Prompts</div>
+          <button type="button" class="preset-button" data-prompt-preset="0">Transcribe the following:&lt;|audio|&gt;</button>
+          <button type="button" class="preset-button" data-prompt-preset="1">Transcribe the recording in Polish. Translate if necessary.&lt;|audio|&gt;</button>
+          <button type="button" class="preset-button" data-prompt-preset="2">Listen and transcribe the audio. The recording is from the &lt;DOMAIN&gt; field. Terminology that may appear:</button>
+          <button type="button" class="preset-button" data-prompt-preset="3">Transcribe this audio with punctuation and capitalization. Include all spoken words and verbal fillers. Write numbers in their standard written form. Put speaker tags on the transcription.&lt;|audio|&gt;</button>
+        </div>
+
+        <div class="status" id="status">Starting</div>
+      </aside>
+
+      <section class="chat">
+        <div class="messages" id="messages"></div>
+
+        <form class="composer" id="composer">
+          <div class="audio-list" id="audioList" aria-label="Attached audio" hidden></div>
+
+          <textarea id="promptInput" rows="3" placeholder="Add your prompt here." spellcheck="true">Transcribe the following:<|audio|></textarea>
+
+          <div class="composer-actions">
+            <div class="action-group">
+              <button type="button" class="secondary record-control" id="recordButton">
+                <svg class="record-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                <span class="record-label">Record</span>
+                <span class="record-waveform" id="recordWaveform" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </span>
+              </button>
+              <button type="button" class="secondary" id="uploadButton">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8 12 3 7 8"/><path d="M12 3v12"/></svg>
+                <span>Upload</span>
+              </button>
+              <button type="button" class="secondary" id="youtubeButton">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z"/><path d="m10 9 5 3-5 3Z"/></svg>
+                <span>YouTube</span>
+              </button>
+              <input id="audioUpload" type="file" accept="audio/*" multiple hidden />
+              <button type="button" class="secondary" id="audioTokenButton">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v10"/><path d="M8 4v16"/><path d="M12 9v6"/><path d="M16 5v14"/><path d="M20 8v8"/></svg>
+                <span>Audio Token</span>
+              </button>
+              <button type="button" class="secondary" id="clearButton">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v6h6"/></svg>
+                <span>Clear</span>
+              </button>
+            </div>
+            <button type="submit" class="primary" id="sendButton">
+              <span>Send</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <dialog class="youtube-dialog" id="youtubeDialog">
+      <form class="youtube-dialog-panel" id="youtubeForm">
+        <div class="dialog-heading">
+          <h2>YouTube</h2>
+          <button type="button" class="icon-button" id="youtubeCancelButton" aria-label="Close YouTube dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <label class="field">
+          <span>URL</span>
+          <input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+        </label>
+        <div class="dialog-actions">
+          <button type="button" class="secondary" id="youtubeCloseDialogButton">Cancel</button>
+          <button type="submit" class="primary" id="youtubeSubmitButton">
+            <span>Load</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8 12 3 7 8"/><path d="M12 3v12"/></svg>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="youtube-player" id="youtubePlayer" hidden>
+      <button type="button" class="icon-button youtube-player-close" id="youtubePlayerClose" aria-label="Close YouTube player">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <iframe id="youtubeFrame" title="YouTube player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

@@ -33,6 +33,24 @@ npm start
 The API key is read by the Node server and is never sent to the browser.
 Do not commit API keys or `.env` files.
 
+## Deploy on Vercel
+
+Import this repository into Vercel and configure:
+
+```text
+VLLM_URL=https://your-endpoint.example.com
+NVCF_API_KEY=your-api-key
+MODEL_NAME=your-model-name
+```
+
+The exported Express application runs as a Vercel Function. Vercel manages the
+HTTP listener and TLS, so the local HTTPS environment variables are ignored
+there.
+
+Audio sent through the function is subject to Vercel's request payload limits.
+The Docker-only YouTube extraction feature also requires `ffmpeg` and `yt-dlp`,
+which are not included in the standard Vercel Node runtime.
+
 ## Run with Docker
 
 ```bash

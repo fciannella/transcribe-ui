@@ -233,20 +233,26 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-http.createServer(app).listen(port, "0.0.0.0", () => {
-  console.log(`Frontend listening on http://0.0.0.0:${port}`);
-  console.log(`Proxying vLLM at ${vllmUrl}`);
-});
-
-if (enableHttps) {
-  const credentials = getTlsCredentials();
-  https.createServer(credentials, app).listen(httpsPort, "0.0.0.0", () => {
-    const host = publicHost || "localhost";
-    console.log(`Frontend listening on https://0.0.0.0:${httpsPort}`);
-    console.log(`Remote recording URL: https://${host}:${httpsPort}`);
-    console.log(`Demo certificate: ${certPath}`);
+// Vercel invokes the exported Express application as a function and manages
+// HTTP ports and TLS. Local and container deployments still need listeners.
+if (!process.env.VERCEL) {
+  http.createServer(app).listen(port, "0.0.0.0", () => {
+    console.log(`Frontend listening on http://0.0.0.0:${port}`);
+    console.log(`Proxying vLLM at ${vllmUrl}`);
   });
+
+  if (enableHttps) {
+    const credentials = getTlsCredentials();
+    https.createServer(credentials, app).listen(httpsPort, "0.0.0.0", () => {
+      const host = publicHost || "localhost";
+      console.log(`Frontend listening on https://0.0.0.0:${httpsPort}`);
+      console.log(`Remote recording URL: https://${host}:${httpsPort}`);
+      console.log(`Demo certificate: ${certPath}`);
+    });
+  }
 }
+
+export default app;
 
 function getTlsCredentials() {
   fs.mkdirSync(certDir, { recursive: true });
